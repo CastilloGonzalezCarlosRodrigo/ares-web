@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23050102' stroke='%23ff1e27' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%23ff1e27' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%2322ff88'/%3E%3C/svg%3E">
+    <title>ARES</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --red: #ff1e27;
+            --red-bright: #ff4b52;
+            --red-glow: rgba(255, 30, 39, 0.35);
+            --bg-dark: #050102;
+            --panel-bg: rgba(11, 2, 4, 0.96);
+            --sidebar-bg: rgba(18, 3, 6, 0.97);
+            --light-color: #22ff88;
+        }
+
+        body.processing {
+            --light-color: #ffffff;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image:
+                linear-gradient(to right, rgba(255, 30, 39, 0.07) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 30, 39, 0.07) 1px, transparent 1px);
+            background-size: 42px 42px;
+            color: #ffe8ea;
+            font-family: 'Share Tech Mono', monospace;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+        }
+
+        .hud-shell {
+            width: 100%;
+            height: 100%;
+            max-width: 1860px;
+            max-height: 96vh;
+            background: var(--panel-bg);
+            border: 1px solid var(--red);
+            box-shadow: 0 0 24px var(--red-glow), inset 0 1px 0 rgba(255, 75, 82, 0.35);
+            display: grid;
+            grid-template-columns: 270px 1fr;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .top-beacon-bar {
+            position: relative;
+            height: 28px;
+            margin: -1.2rem -1.4rem 1rem -1.4rem;
+            padding: 0 1.4rem;
+            background: linear-gradient(90deg,
+                rgba(255, 30, 39, 0.24) 0%,
+                rgba(255, 30, 39, 0.08) 45%,
+                rgba(255, 30, 39, 0.22) 100%);
+            border-bottom: 1px solid rgba(255, 30, 39, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            overflow: hidden;
+        }
+
+        .top-beacon-bar::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -35%;
+            width: 35%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--red-bright), #ffffff, transparent);
+            animation: hudSweep 4.5s linear infinite;
+        }
+
+        @keyframes hudSweep {
+            0% { left: -35%; }
+            100% { left: 105%; }
+        }
+
+        .top-chevron {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.62rem;
+            letter-spacing: 3px;
+            color: rgba(255, 138, 144, 0.8);
+            text-transform: uppercase;
+        }
+
+        .top-hud-ticks {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .top-hud-ticks span {
+            display: inline-block;
+            width: 14px;
+            height: 3px;
+            background: rgba(255, 30, 39, 0.55);
+            transform: skewX(-28deg);
+        }
+
+        .top-hud-ticks span:last-child {
+            width: 28px;
+            background: var(--red);
+            box-shadow: 0 0 8px var(--red);
+        }
+
+        .sidebar {
+            background: var(--sidebar-bg);
+            border-right: 1px solid rgba(255, 30, 39, 0.45);
+            padding: 1.2rem 1rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .brand-box {
+            border-bottom: 1px solid rgba(255, 30, 39, 0.35);
+            padding-bottom: 1rem;
+            position: relative;
+        }
+
+        .brand-box h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            letter-spacing: 6px;
+            font-size: 1.65rem;
+            color: var(--red);
+            text-shadow: 0 0 12px var(--red), 0 0 24px rgba(255, 30, 39, 0.35);
+            clip-path: polygon(0 0, 94% 0, 100% 25%, 100% 100%, 4% 100%, 0 78%);
+        }
+
+        .online-row {
+            margin-top: 0.6rem;
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.78rem;
+            letter-spacing: 2px;
+            color: #f4f4f5;
+        }
+
+        .status-light {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--light-color);
+            box-shadow: 0 0 10px var(--light-color), 0 0 18px var(--light-color);
+            animation: blinkLight 2s infinite ease-in-out;
+        }
+
+        @keyframes blinkLight {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.55; transform: scale(0.85); }
+        }
+
+        .nav-section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.68rem;
+            letter-spacing: 1.8px;
+            color: #ff8a90;
+            margin-bottom: 0.6rem;
+            text-transform: uppercase;
+        }
+
+        .side-btn {
+            width: 100%;
+            text-align: left;
+            background: rgba(255, 30, 39, 0.06);
+            border: 1px solid rgba(255, 30, 39, 0.45);
+            color: #ffe8ea;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.74rem;
+            letter-spacing: 1.2px;
+            padding: 0.78rem 0.9rem;
+            margin-bottom: 0.55rem;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .side-btn:hover:not(:disabled) {
+            background: var(--red);
+            color: #000000;
+            border-color: var(--red);
+        }
+
+        .side-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .future-slot {
+            margin-top: 0.5rem;
+            border: 1px dashed rgba(255, 30, 39, 0.32);
+            padding: 0.85rem;
+            font-size: 0.78rem;
+            color: rgba(255, 165, 170, 0.58);
+            line-height: 1.45;
+            min-height: 110px;
+        }
+
+        .sidebar-footer {
+            border-top: 1px solid rgba(255, 30, 39, 0.25);
+            padding-top: 0.75rem;
+            font-size: 0.74rem;
+            color: rgba(255, 165, 170, 0.65);
+        }
+
+        .main-area {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            padding: 1.2rem 1.4rem;
+            overflow: hidden;
+        }
+
+        #chat-box {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 0.6rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.95rem;
+            scrollbar-width: thin;
+            scrollbar-color: var(--red) transparent;
+        }
+
+        .msg {
+            padding: 0.9rem 1.15rem;
+            line-height: 1.55;
+            white-space: pre-wrap;
+            word-break: break-word;
+            font-size: 1rem;
+        }
+
+        .msg.user {
+            border-right: 3px solid #ffffff;
+            background: rgba(255, 255, 255, 0.04);
+            align-self: flex-end;
+            max-width: 78%;
+            text-align: right;
+            color: #ffffff;
+        }
+
+        .msg.ai {
+            border-left: 3px solid var(--red);
+            background: rgba(255, 30, 39, 0.06);
+            align-self: flex-start;
+            max-width: 86%;
+        }
+
+        .msg-tag {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.68rem;
+            letter-spacing: 1.4px;
+            margin-bottom: 0.35rem;
+            display: block;
+            color: var(--red);
+        }
+
+        .msg.user .msg-tag { color: #b4b4bc; }
+
+        #chat-form {
+            display: flex;
+            gap: 0.7rem;
+            margin-top: 1rem;
+            padding-top: 0.95rem;
+            border-top: 1px solid rgba(255, 30, 39, 0.35);
+        }
+
+        input[type="text"] {
+            flex: 1;
+            background: rgba(16, 2, 5, 0.96);
+            border: 1px solid var(--red);
+            color: #ffffff;
+            padding: 0.9rem 1.05rem;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        #exec-btn {
+            background: transparent;
+            border: 1px solid var(--red);
+            color: var(--red);
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 0.82rem;
+            letter-spacing: 1.8px;
+            padding: 0 1.5rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.18s ease;
+        }
+
+        #exec-btn:hover:not(:disabled) {
+            background: var(--red);
+            color: #000000;
+        }
+
+        #exec-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 820px) {
+            .hud-shell {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto 1fr;
+            }
+            .sidebar {
+                border-right: none;
+                border-bottom: 1px solid rgba(255, 30, 39, 0.45);
+                padding: 0.8rem 1rem;
+            }
+            .future-slot { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="hud-shell">
+        <aside class="sidebar">
+            <div>
+                <div class="brand-box">
+                    <h1>ARES</h1>
+                    <div class="online-row">
+                        <span class="status-light"></span>
+                        <span>EN LÍNEA</span>
+                    </div>
+                </div>
+
+                <div style="margin-top: 1.05rem;">
+                    <div class="nav-section-title">Controles</div>
+                    <button type="button" class="side-btn" id="btn-sistema">REVISAR SISTEMA</button>
+                    <button type="button" class="side-btn" id="btn-investigacion">INVESTIGACIÓN</button>
+                    <button type="button" class="side-btn" id="btn-calendario">CALENDARIO <span id="badge-alertas" style="color:#ff9900;"></span></button>
+                    <button type="button" class="side-btn" id="btn-notas">NOTAS</button>
+                    <button type="button" class="side-btn" id="btn-ajustes">AJUSTES</button>
+                </div>
+
+                <div style="margin-top: 0.9rem;">
+                    <div class="nav-section-title">Expansión</div>
+                    <div class="future-slot">
+                        Espacio reservado para nuevas opciones y módulos tácticos de ARES.
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                Memoria persistente activa · Voz automática
+            </div>
+        </aside>
+
+        <main class="main-area">
+            <div class="top-beacon-bar">
+                <span class="top-chevron">// ARES TACTICAL INTERFACE //</span>
+                <div class="top-hud-ticks">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+
+            <div id="alerta-calendario" style="display:none; border:1px solid #ff9900; background:rgba(255,153,0,0.12); padding:0.75rem 1rem; margin-bottom:0.8rem; align-items:center; justify-content:space-between; gap:0.8rem;">
+                <span id="alerta-texto" style="color:#ffd28a; font-size:0.92rem;"></span>
+                <button type="button" id="btn-cerrar-alerta" style="background:#ff9900; color:#000; border:none; padding:0.35rem 0.7rem; font-family:'Orbitron',sans-serif; font-size:0.68rem; font-weight:700; cursor:pointer;">ENTENDIDO</button>
+            </div>
+
+            <div id="chat-box">
+                {% if historial %}
+                    {% for item in historial %}
+                        {% if item.role == 'user' %}
+                            <div class="msg user"><span class="msg-tag">CARLOS // DIRECTIVA</span>{{ item.content }}</div>
+                        {% else %}
+                            <div class="msg ai"><span class="msg-tag">ARES // INFORME</span>{{ item.content }}</div>
+                        {% endif %}
+                    {% endfor %}
+                {% else %}
+                    <div class="msg ai"><span class="msg-tag">ARES // INICIALIZADO</span>Sistema listo, Carlos. Escribe una directiva o usa el panel izquierdo.</div>
+                {% endif %}
+            </div>
+
+            <form id="chat-form">
+                {% csrf_token %}
+                <input type="text" id="mensaje" placeholder="Ingresar directiva..." required autocomplete="off">
+                <button type="submit" id="exec-btn">EJECUTAR</button>
+            </form>
+        </main>
+    </div>
+
+    <div id="modal-panel" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.78); z-index:50; align-items:center; justify-content:center; padding:16px;">
+        <div style="width:100%; max-width:660px; max-height:86vh; overflow-y:auto; background:#0b0204; border:1px solid var(--red); box-shadow:0 0 24px var(--red-glow); padding:1.3rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255,30,39,0.4); padding-bottom:0.6rem; margin-bottom:1rem;">
+                <span id="modal-titulo" style="font-family:'Orbitron',sans-serif; color:var(--red); letter-spacing:2px; font-size:0.95rem;"></span>
+                <button type="button" id="btn-cerrar-modal" style="background:transparent; border:1px solid var(--red); color:var(--red); padding:0.25rem 0.65rem; cursor:pointer; font-family:'Orbitron',sans-serif; font-size:0.7rem;">CERRAR</button>
+            </div>
+
+            <div id="vista-calendario" style="display:none;">
+                <form id="form-evento" style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:1rem;">
+                    <input type="date" id="ev-fecha" required style="background:#120306; border:1px solid var(--red); color:#fff; padding:0.55rem; font-family:'Share Tech Mono',monospace;">
+                    <input type="text" id="ev-titulo" placeholder="Recordatorio o evento..." required style="flex:1; min-width:180px; background:#120306; border:1px solid var(--red); color:#fff; padding:0.55rem; font-family:'Share Tech Mono',monospace;">
+                    <button type="submit" style="background:var(--red); color:#000; border:none; padding:0.55rem 0.95rem; font-family:'Orbitron',sans-serif; font-size:0.72rem; font-weight:700; cursor:pointer;">AGENDAR</button>
+                </form>
+                <div id="lista-eventos" style="display:flex; flex-direction:column; gap:0.5rem;"></div>
+            </div>
+
+            <div id="vista-notas" style="display:none;">
+                <form id="form-nota" style="display:flex; flex-direction:column; gap:0.55rem; margin-bottom:1rem;">
+                    <input type="hidden" id="nota-id">
+                    <input type="text" id="nota-titulo" placeholder="Título de la nota (ej. Arquitectura ARES)" required style="background:#120306; border:1px solid var(--red); color:#fff; padding:0.6rem; font-family:'Share Tech Mono',monospace;">
+                    <textarea id="nota-contenido" rows="4" placeholder="Escribe la información que ARES usará en investigaciones o apoyo a tareas..." required style="background:#120306; border:1px solid var(--red); color:#fff; padding:0.6rem; font-family:'Share Tech Mono',monospace; resize:vertical;"></textarea>
+                    <div style="display:flex; gap:0.5rem;">
+                        <button type="submit" style="background:var(--red); color:#000; border:none; padding:0.55rem 1rem; font-family:'Orbitron',sans-serif; font-size:0.72rem; font-weight:700; cursor:pointer;">GUARDAR NOTA</button>
+                        <button type="button" id="btn-nueva-nota" style="background:transparent; border:1px solid rgba(255,30,39,0.5); color:#ff8a90; padding:0.55rem 0.8rem; font-family:'Orbitron',sans-serif; font-size:0.7rem; cursor:pointer;">LIMPIAR CAMPOS</button>
+                    </div>
+                </form>
+                <div id="lista-notas" style="display:flex; flex-direction:column; gap:0.65rem;"></div>
+            </div>
+
+            <div id="vista-ajustes" style="display:none;">
+                <div style="display:flex; flex-direction:column; gap:0.95rem;">
+                    <div>
+                        <label style="display:block; font-family:'Orbitron',sans-serif; font-size:0.72rem; color:#ff8a90; margin-bottom:0.35rem;">TAMAÑO DE LETRA</label>
+                        <select id="cfg-font-size" style="width:100%; background:#120306; border:1px solid var(--red); color:#fff; padding:0.55rem; font-family:'Share Tech Mono',monospace;">
+                            <option value="0.9rem">Compacto (Ligero)</option>
+                            <option value="1rem" selected>Estándar</option>
+                            <option value="1.15rem">Amplio</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label style="display:block; font-family:'Orbitron',sans-serif; font-size:0.72rem; color:#ff8a90; margin-bottom:0.35rem;">COLOR DE ACENTO</label>
+                        <select id="cfg-color" style="width:100%; background:#120306; border:1px solid var(--red); color:#fff; padding:0.55rem; font-family:'Share Tech Mono',monospace;">
+                            <option value="#ff1e27" selected>Rojo Táctico</option>
+                            <option value="#ff9900">Ámbar Operativo</option>
+                            <option value="#00b4ff">Cobalto Digital</option>
+                        </select>
+                    </div>
+
+                    <label style="display:flex; align-items:center; gap:0.55rem; font-size:0.92rem; cursor:pointer;">
+                        <input type="checkbox" id="cfg-voz" checked>
+                        <span>Voz automática activada</span>
+                    </label>
+
+                    <label style="display:flex; align-items:center; gap:0.55rem; font-size:0.92rem; cursor:pointer;">
+                        <input type="checkbox" id="cfg-rapido" checked>
+                        <span>Modo rápido (respuestas breves para mayor velocidad)</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById("chat-form");
+        const chatBox = document.getElementById("chat-box");
+        const input = document.getElementById("mensaje");
+        const execBtn = document.getElementById("exec-btn");
+        const btnSistema = document.getElementById("btn-sistema");
+        const btnInvestigacion = document.getElementById("btn-investigacion");
+        const btnCalendario = document.getElementById("btn-calendario");
+        const btnNotas = document.getElementById("btn-notas");
+        const btnAjustes = document.getElementById("btn-ajustes");
+        const modalPanel = document.getElementById("modal-panel");
+        const modalTitulo = document.getElementById("modal-titulo");
+        const btnCerrarModal = document.getElementById("btn-cerrar-modal");
+        const vistaCalendario = document.getElementById("vista-calendario");
+        const vistaNotas = document.getElementById("vista-notas");
+        const vistaAjustes = document.getElementById("vista-ajustes");
+        const badgeAlertas = document.getElementById("badge-alertas");
+        const alertaBox = document.getElementById("alerta-calendario");
+        const alertaTexto = document.getElementById("alerta-texto");
+        const btnCerrarAlerta = document.getElementById("btn-cerrar-alerta");
+        const cfgFontSize = document.getElementById("cfg-font-size");
+        const cfgColor = document.getElementById("cfg-color");
+        const cfgVoz = document.getElementById("cfg-voz");
+        const cfgRapido = document.getElementById("cfg-rapido");
+
+        let alertaActivaId = null;
+        let vozHabilitada = true;
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+        function aplicarAjustesVisuales() {
+            const tam = cfgFontSize.value;
+            const col = cfgColor.value;
+            vozHabilitada = cfgVoz.checked;
+
+            document.documentElement.style.setProperty("--red", col);
+            document.querySelectorAll(".msg").forEach(m => {
+                m.style.fontSize = tam;
+            });
+            input.style.fontSize = tam;
+            if (!vozHabilitada && "speechSynthesis" in window) {
+                window.speechSynthesis.cancel();
+            }
+        }
+
+        [cfgFontSize, cfgColor, cfgVoz, cfgRapido].forEach(el => {
+            el.addEventListener("change", aplicarAjustesVisuales);
+        });
+
+        function hablarAutomatico(texto) {
+            if (!vozHabilitada || !("speechSynthesis" in window)) return;
+            window.speechSynthesis.cancel();
+            const limpio = texto
+                .replace(/\[.*?\]/g, "")
+                .replace(/[*#_`•]/g, "")
+                .replace(/\s+/g, " ")
+                .trim();
+            if (!limpio) return;
+
+            const utter = new SpeechSynthesisUtterance(limpio);
+            utter.lang = "es-MX";
+            utter.rate = 1.04;
+            utter.pitch = 0.88;
+            const voces = window.speechSynthesis.getVoices();
+            const vozEs = voces.find(v => v.lang.includes("es-MX")) || voces.find(v => v.lang.includes("es"));
+            if (vozEs) utter.voice = vozEs;
+            window.speechSynthesis.speak(utter);
+        }
+
+        if ("speechSynthesis" in window) {
+            window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+        }
+
+        btnSistema.addEventListener("click", () => {
+            input.value = "estado del sistema";
+            form.dispatchEvent(new Event("submit"));
+        });
+
+        btnInvestigacion.addEventListener("click", () => {
+            if (!input.value.toLowerCase().startsWith("investiga ")) {
+                input.value = "investiga " + input.value.trim();
+            }
+            input.focus();
+        });
+
+        function abrirModal(modo) {
+            modalPanel.style.display = "flex";
+            vistaCalendario.style.display = modo === "calendario" ? "block" : "none";
+            vistaNotas.style.display = modo === "notas" ? "block" : "none";
+            vistaAjustes.style.display = modo === "ajustes" ? "block" : "none";
+            if (modo === "calendario") {
+                modalTitulo.textContent = "CALENDARIO DE RECORDATORIOS";
+                cargarCalendario();
+            } else if (modo === "notas") {
+                modalTitulo.textContent = "BITÁCORA DE NOTAS";
+                cargarNotas();
+            } else if (modo === "ajustes") {
+                modalTitulo.textContent = "AJUSTES DE NÚCLEO Y VISUALES";
+            }
+        }
+
+        btnCalendario.addEventListener("click", () => abrirModal("calendario"));
+        btnNotas.addEventListener("click", () => abrirModal("notas"));
+        btnAjustes.addEventListener("click", () => abrirModal("ajustes"));
+        btnCerrarModal.addEventListener("click", () => { modalPanel.style.display = "none"; });
+
+        async function revisarAlertasCalendario() {
+            try {
+                const res = await fetch("/api/calendario/");
+                const data = await res.json();
+                const alertas = data.alertas || [];
+                badgeAlertas.textContent = alertas.length ? `(${alertas.length})` : "";
+                if (alertas.length > 0 && !alertaActivaId) {
+                    const prim = alertas[0];
+                    alertaActivaId = prim.id;
+                    const pref = prim.vencido ? "RECORDATORIO PENDIENTE" : "HOY ES EL DÍA";
+                    const msg = `${pref} (${prim.fecha}): ${prim.titulo}`;
+                    alertaTexto.textContent = msg;
+                    alertaBox.style.display = "flex";
+                    hablarAutomatico(msg);
+                }
+            } catch (_) {}
+        }
+
+        btnCerrarAlerta.addEventListener("click", async () => {
+            if (!alertaActivaId) return;
+            const csrfToken = document.querySelector("[name=csrfmiddlewaretoken]").value;
+            await fetch(`/api/calendario/?id=${alertaActivaId}&marcar_alerta=1`, {
+                method: "DELETE",
+                headers: { "X-CSRFToken": csrfToken }
+            });
+            alertaActivaId = null;
+            alertaBox.style.display = "none";
+            revisarAlertasCalendario();
+        });
+
+        async function cargarCalendario() {
+            const res = await fetch("/api/calendario/");
+            const data = await res.json();
+            const cont = document.getElementById("lista-eventos");
+            cont.innerHTML = "";
+            const hoyIso = new Date().toISOString().slice(0, 10);
+            if (!document.getElementById("ev-fecha").value) {
+                document.getElementById("ev-fecha").value = hoyIso;
+            }
+            (data.eventos || []).forEach(ev => {
+                const row = document.createElement("div");
+                row.style.cssText = "display:flex; justify-content:space-between; align-items:center; border:1px solid rgba(255,30,39,0.3); padding:0.55rem 0.75rem;";
+                row.innerHTML = `<span><strong style="color:#ff9900;">[${ev.fecha_fmt}]</strong> ${ev.titulo}</span>`;
+                const del = document.createElement("button");
+                del.textContent = "X";
+                del.style.cssText = "background:transparent; border:1px solid var(--red); color:var(--red); padding:0.2rem 0.5rem; cursor:pointer;";
+                del.onclick = async () => {
+                    const csrfToken = document.querySelector("[name=csrfmiddlewaretoken]").value;
+                    await fetch(`/api/calendario/?id=${ev.id}`, { method: "DELETE", headers: { "X-CSRFToken": csrfToken } });
+                    cargarCalendario();
+                    revisarAlertasCalendario();
+                };
+                row.appendChild(del);
+                cont.appendChild(row);
+            });
+        }
+
+        document.getElementById("form-evento").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const csrfToken = document.querySelector("[name=csrfmiddlewaretoken]").value;
+            await fetch("/api/calendario/", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "X-CSRFToken": csrfToken },
+                body: JSON.stringify({
+                    fecha: document.getElementById("ev-fecha").value,
+                    titulo: document.getElementById("ev-titulo").value.trim()
+                })
+            });
+            document.getElementById("ev-titulo").value = "";
+            cargarCalendario();
+            revisarAlertasCalendario();
+        });
+
+        async function cargarNotas() {
+            const res = await fetch("/api/notas/");
+            const data = await res.json();
+            const cont = document.getElementById("lista-notas");
+            cont.innerHTML = "";
+            (data.notas || []).forEach(n => {
+                const card = document.createElement("div");
+                card.style.cssText = "border:1px solid rgba(255,30,39,0.35); padding:0.65rem 0.8rem; background:rgba(255,30,39,0.04);";
+                card.innerHTML = `
+                    <div style="font-family:'Orbitron',sans-serif; font-size:0.78rem; color:var(--red); margin-bottom:0.25rem;">${n.titulo}</div>
+                    <div style="font-size:0.9rem; white-space:pre-wrap; margin-bottom:0.55rem;">${n.contenido}</div>
+                `;
+                const btns = document.createElement("div");
+                btns.style.cssText = "display:flex; gap:0.45rem; flex-wrap:wrap;";
+
+                const usarBtn = document.createElement("button");
+                usarBtn.textContent = "USAR EN DIRECTIVA";
+                usarBtn.style.cssText = "background:var(--red); color:#000; border:none; padding:0.3rem 0.65rem; font-family:'Orbitron',sans-serif; font-size:0.65rem; font-weight:700; cursor:pointer;";
+                usarBtn.onclick = () => {
+                    modalPanel.style.display = "none";
+                    input.value = `apóyate en la nota "${n.titulo}" para `;
+                    input.focus();
+                };
+
+                const editarBtn = document.createElement("button");
+                editarBtn.textContent = "EDITAR";
+                editarBtn.style.cssText = "background:transparent; border:1px solid rgba(255,30,39,0.5); color:#ff8a90; padding:0.3rem 0.6rem; font-family:'Orbitron',sans-serif; font-size:0.65rem; cursor:pointer;";
+                editarBtn.onclick = () => {
+                    document.getElementById("nota-id").value = n.id;
+                    document.getElementById("nota-titulo").value = n.titulo;
+                    document.getElementById("nota-contenido").value = n.contenido;
+                };
+
+                const borrarBtn = document.createElement("button");
+                borrarBtn.textContent = "ELIMINAR";
+                borrarBtn.style.cssText = "background:transparent; border:1px solid rgba(255,30,39,0.4); color:#ff8a90; padding:0.3rem 0.6rem; font-family:'Orbitron',sans-serif; font-size:0.65rem; cursor:pointer;";
+                borrarBtn.onclick = async () => {
+                    const csrfToken = document.querySelector("[name=csrfmiddlewaretoken]").value;
+                    await fetch(`/api/notas/?id=${n.id}`, { method: "DELETE", headers: { "X-CSRFToken": csrfToken } });
+                    cargarNotas();
+                };
+
+                btns.append(usarBtn, editarBtn, borrarBtn);
+                card.appendChild(btns);
+                cont.appendChild(card);
+            });
+        }
+
+        document.getElementById("btn-nueva-nota").addEventListener("click", () => {
+            document.getElementById("nota-id").value = "";
+            document.getElementById("nota-titulo").value = "";
+            document.getElementById("nota-contenido").value = "";
+        });
+
+        document.getElementById("form-nota").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const csrfToken = document.querySelector("[name=csrfmiddlewaretoken]").value;
+            await fetch("/api/notas/", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "X-CSRFToken": csrfToken },
+                body: JSON.stringify({
+                    id: document.getElementById("nota-id").value || null,
+                    titulo: document.getElementById("nota-titulo").value.trim(),
+                    contenido: document.getElementById("nota-contenido").value.trim()
+                })
+            });
+            document.getElementById("nota-id").value = "";
+            document.getElementById("nota-titulo").value = "";
+            document.getElementById("nota-contenido").value = "";
+            cargarNotas();
+        });
+
+        function setBusy(busy) {
+            document.body.classList.toggle("processing", busy);
+            execBtn.disabled = busy;
+            btnSistema.disabled = busy;
+            btnInvestigacion.disabled = busy;
+            btnCalendario.disabled = busy;
+            btnNotas.disabled = busy;
+            btnAjustes.disabled = busy;
+            if (!busy) input.focus();
+        }
+
+        function appendUser(texto) {
+            const div = document.createElement("div");
+            div.className = "msg user";
+            div.innerHTML = `<span class="msg-tag">CARLOS // DIRECTIVA</span>`;
+            const span = document.createElement("span");
+            span.textContent = texto;
+            div.appendChild(span);
+            chatBox.appendChild(div);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function createAiBox() {
+            const div = document.createElement("div");
+            div.className = "msg ai";
+            div.innerHTML = `<span class="msg-tag">ARES // INFORME</span>`;
+            const span = document.createElement("span");
+            div.appendChild(span);
+            chatBox.appendChild(div);
+            return span;
+        }
+
+        function esComandoDirecto(textoLower) {
+            return (
+                textoLower.startsWith("investiga ") ||
+                textoLower.startsWith("investigar ") ||
+                textoLower.startsWith("busca en youtube") ||
+                textoLower.startsWith("buscar en youtube") ||
+                textoLower.startsWith("recuerdame ") ||
+                textoLower.startsWith("recuérdame ") ||
+                textoLower.startsWith("anota ") ||
+                textoLower.startsWith("abre ") ||
+                textoLower.startsWith("noticias ") ||
+                textoLower.startsWith("pon musica ") ||
+                textoLower.startsWith("pon música ") ||
+                textoLower.includes("calendario") ||
+                textoLower.includes("sistema")
+            );
+        }
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const texto = input.value.trim();
+            if (!texto) return;
+
+            if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+            appendUser(texto);
+            input.value = "";
+            setBusy(true);
+
+            const lower = texto.toLowerCase();
+            const mensajeEnviar = (cfgRapido.checked && !esComandoDirecto(lower))
+                ? `${texto} (responde breve y directo)`
+                : texto;
+
+            const csrfToken = document.querySelector("[name=csrfmiddlewaretoken]").value;
+            const aiSpan = createAiBox();
+            let completa = "";
+
+            try {
+                const res = await fetch("/api/preguntar/", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": csrfToken
+                    },
+                    body: JSON.stringify({ mensaje: mensajeEnviar })
+                });
+
+                const reader = res.body.getReader();
+                const decoder = new TextDecoder("utf-8");
+
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    completa += decoder.decode(value, { stream: true });
+                    aiSpan.textContent = completa;
+                    chatBox.scrollTop = chatBox.scrollHeight;
+                }
+
+                hablarAutomatico(completa);
+                revisarAlertasCalendario();
+            } catch (err) {
+                aiSpan.textContent = "[ERROR DE ENLACE]: Fallo de comunicación con el núcleo.";
+            } finally {
+                setBusy(false);
+            }
+        });
+
+        revisarAlertasCalendario();
+        setInterval(revisarAlertasCalendario, 60000);
+    </script>
+</body>
+</html>
